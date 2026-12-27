@@ -12,29 +12,26 @@
       padding: 0;
     }
 
-    body {
+    html, body {
       background-color: #050507;
       color: #ff4d6d;
       font-family: 'Courier New', Courier, monospace;
-      height: 100vh;
-      width: 100vw;
+      width: 100%;
+      height: 100dvh;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     /* Терминал сверху */
     .terminal {
-      position: absolute;
+      position: fixed;
       top: 18px;
       left: 18px;
       right: 18px;
       font-size: 13px;
       line-height: 1.5;
-      z-index: 10;
+      z-index: 30;
       pointer-events: none;
     }
 
@@ -51,25 +48,24 @@
     .tag-ok { color: #4ade80; }
     .text-muted { color: #d4d4d8; }
 
-    /* Стартовая кнопка */
+    /* Стартовая кнопка — строго по центру экрана */
     #start-screen {
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      padding: 20px;
       opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.5s ease;
+      transition: opacity 0.5s ease;
     }
 
     #start-screen.visible {
       opacity: 1;
-      transform: translateY(0);
     }
 
     #start-btn {
-      background: rgba(255, 77, 109, 0.12);
+      background: rgba(255, 77, 109, 0.14);
       border: 1px solid #ff4d6d;
       color: #ffccd5;
       padding: 14px 26px;
@@ -93,12 +89,11 @@
 
     /* Сцена с сердцем */
     #heart-stage {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      z-index: 10;
     }
 
     .love-word {
@@ -121,7 +116,7 @@
     #center-photo-wrap {
       position: absolute;
       left: 50%;
-      top: 49%;
+      top: 50%;
       transform: translate(-50%, -50%) scale(0.7);
       width: min(38vw, 155px);
       height: min(38vw, 155px);
@@ -157,14 +152,17 @@
 
     /* Финальная подпись снизу */
     #final-caption {
-      position: absolute;
+      position: fixed;
       bottom: 34px;
+      left: 0;
+      right: 0;
+      text-align: center;
       font-size: 16px;
       color: #ffccd5;
       text-shadow: 0 0 12px rgba(255, 77, 109, 0.9);
       opacity: 0;
       transition: opacity 1s ease;
-      z-index: 16;
+      z-index: 20;
     }
 
     #final-caption.reveal {
@@ -185,14 +183,12 @@
 
   <div id="heart-stage">
     <div id="center-photo-wrap">
-      <!-- Файл photo.jpg должен лежать рядом с index.html -->
       <img id="center-photo" src="photo.jpg" alt="Photo" />
     </div>
     <div id="final-caption">я тебя люблю ❤️</div>
   </div>
 
   <script>
-    // Инициализация Telegram Web App (разворачивает на весь экран внутри ТГ)
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
@@ -208,7 +204,6 @@
 
     const colors = ["#ff4d6d", "#ff758f", "#ff8fa3", "#ffb3c1", "#ffccd5", "#e01e37"];
 
-    // Появление строк терминала и кнопки
     setTimeout(() => document.getElementById('l1').classList.add('visible'), 300);
     setTimeout(() => document.getElementById('l2').classList.add('visible'), 900);
     setTimeout(() => document.getElementById('start-screen').classList.add('visible'), 1300);
@@ -225,8 +220,6 @@
       const scale = Math.min(window.innerWidth, window.innerHeight) / 36;
 
       const points = [];
-
-      // Заполняем форму сердца точками (внешний контур + внутренние слои, оставляя центр под фото)
       const layers = [1.0, 0.86, 0.72, 0.58];
       layers.forEach((layerScale, layerIdx) => {
         const step = layerIdx === 0 ? 0.14 : 0.22;
@@ -241,7 +234,6 @@
         }
       });
 
-      // Перемешиваем для красивой анимации появления
       points.sort(() => Math.random() - 0.5);
 
       points.forEach((pt, i) => {
@@ -263,7 +255,6 @@
 
       const totalTime = points.length * 28 + 400;
 
-      // Появление фото в центре сердца и подписи
       setTimeout(() => {
         document.getElementById('center-photo-wrap').classList.add('reveal');
         document.getElementById('final-caption').classList.add('reveal');
